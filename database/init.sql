@@ -171,3 +171,36 @@ ON CONFLICT DO NOTHING;
 -- El filtro por socio es el camino caliente de toda lectura de cotizaciones.
 CREATE INDEX IF NOT EXISTS idx_cotizaciones_socio
     ON public.cotizaciones ("socioDistribucionId");
+
+--
+-- ASR de escalabilidad (sprint 3) · ofertas de vida hipotecario
+--
+-- Las escribe el worker de perfilamiento (MODE=worker) a partir del evento
+-- distribucion.CreditoOriginado, o POST /perfilamientos en la linea base
+-- sincrona. event_id y originacion_id UNIQUE son la idempotencia: un evento
+-- repetido nunca genera una segunda oferta. originada_en / generada_en dan el
+-- lag del experimento (infra-eda/experimento/metricas.sql).
+--
+CREATE TABLE IF NOT EXISTS public.ofertas_vida_hipotecario (
+    id uuid NOT NULL,
+    event_id uuid NOT NULL,
+    evento_oferta_id uuid NOT NULL,
+    originacion_id uuid NOT NULL,
+    socio_id uuid NOT NULL,
+    referencia_credito varchar(64) NOT NULL,
+    monto_credito numeric(16,2) NOT NULL,
+    plazo_meses integer NOT NULL,
+    prima_mensual numeric(14,2) NOT NULL,
+    suma_asegurada numeric(16,2) NOT NULL,
+    score integer NOT NULL,
+    origen_score varchar(10) NOT NULL,
+    perfil_degradado boolean NOT NULL,
+    modo varchar(4) NOT NULL,
+    worker varchar(64) NOT NULL,
+    correlation_id varchar(64) NOT NULL,
+    originada_en timestamptz NOT NULL,
+    generada_en timestamptz NOT NULL,
+    CONSTRAINT pk_ofertas_vida_hipotecario PRIMARY KEY (id),
+    CONSTRAINT uq_ofertas_event_id UNIQUE (event_id),
+    CONSTRAINT uq_ofertas_originacion_id UNIQUE (originacion_id)
+);

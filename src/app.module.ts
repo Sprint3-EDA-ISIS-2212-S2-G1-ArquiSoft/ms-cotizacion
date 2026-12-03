@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CotizacionModule } from './cotizacion/cotizacion.module';
 import { HealthModule } from './health/health.module';
+import { PerfilamientoModule } from './perfilamiento/perfilamiento.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { HealthModule } from './health/health.module';
       }),
     }),
     CotizacionModule,
+    PerfilamientoModule,
     HealthModule,
   ],
 })

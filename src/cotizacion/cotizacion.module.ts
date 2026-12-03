@@ -17,6 +17,6 @@ import { Cotizacion } from './entities/cotizacion.entity';
     ScoreCacheService,
     OpenDataScoreService,
   ],
-  exports: [CotizacionService],
+  exports: [CotizacionService, OpenDataScoreService],
 })
 export class CotizacionModule {}
