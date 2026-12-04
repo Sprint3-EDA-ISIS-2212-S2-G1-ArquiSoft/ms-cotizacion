@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConsentimientoModule } from './consentimiento/consentimiento.module';
 import { CotizacionModule } from './cotizacion/cotizacion.module';
 import { HealthModule } from './health/health.module';
 import { PerfilamientoModule } from './perfilamiento/perfilamiento.module';
@@ -36,6 +37,7 @@ import { PerfilamientoModule } from './perfilamiento/perfilamiento.module';
         extra: { max: Number(config.get<string>('DB_POOL_MAX', '10')) },
       }),
     }),
+    ConsentimientoModule,
     CotizacionModule,
     PerfilamientoModule,
     HealthModule,

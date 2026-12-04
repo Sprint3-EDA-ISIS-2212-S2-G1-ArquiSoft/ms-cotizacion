@@ -8,6 +8,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { isUUID } from 'class-validator';
 import { Repository } from 'typeorm';
+import { ConsentimientoService } from '../consentimiento/consentimiento.service';
 import {
   OpenDataScoreService,
   OrigenScore,
@@ -33,14 +34,17 @@ export class CotizacionService {
   constructor(
     @InjectRepository(Cotizacion)
     private readonly cotizacionRepository: Repository<Cotizacion>,
-        private readonly openDataScore: OpenDataScoreService,
+    private readonly openDataScore: OpenDataScoreService,
+    private readonly consentimientoService: ConsentimientoService,
   ) {}
-
 
   async crearCotizacion(
     dto: CrearCotizacionDto,
     socioId: string,
-    ): Promise<Cotizacion & { origenScore: OrigenScore | null }> {
+  ): Promise<Cotizacion & { origenScore: OrigenScore | null }> {
+    if (dto.aceptaOpenData) {
+      this.consentimientoService.verificarNoRevocado(dto.clienteId);
+    }
     let openDataScore = 0;
     let origenScore: OrigenScore | null = null;
     if (dto.aceptaOpenData) {

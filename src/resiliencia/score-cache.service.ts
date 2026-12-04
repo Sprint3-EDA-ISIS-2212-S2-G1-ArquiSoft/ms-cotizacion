@@ -58,6 +58,18 @@ export class ScoreCacheService implements OnModuleDestroy {
     }
   }
 
+  async invalidar(documento: string): Promise<boolean> {
+    try {
+      const borradas = await this.redis.del(this.clave(documento));
+      return borradas > 0;
+    } catch (error) {
+      this.logger.warn(
+        `No se pudo invalidar el score en Redis: ${String(error)}`,
+      );
+      return false;
+    }
+  }
+
   onModuleDestroy(): void {
     this.redis.disconnect();
   }
